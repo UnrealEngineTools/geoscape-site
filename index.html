@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoScape — Turn any place on Earth into a to-scale Unreal Engine level</title>
+<meta name="description" content="GeoScape fetches OpenStreetMap buildings & roads and global elevation for any latitude/longitude, then builds a to-scale Unreal Engine level: a real Landscape with Nanite buildings and roads, ready for World Partition.">
+<meta property="og:title" content="GeoScape — Real-world cities in Unreal Engine, from a coordinate">
+<meta property="og:description" content="Pick any location on Earth. GeoScape builds a to-scale Unreal level: terrain, Nanite buildings, and roads, auto-fetched from OpenStreetMap + elevation data.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#09090C">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:#09090C; color:#F2F2F5; font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+  ::selection { background:rgba(25,184,166,0.35); }
+  a { color:inherit; text-decoration:none; }
+  :focus-visible { outline:2px solid #5EEAD4; outline-offset:3px; border-radius:4px; }
+  @keyframes acReveal { from{opacity:0; transform:translateY(24px)} to{opacity:1; transform:none} }
+  @keyframes acGlow { 0%,100%{opacity:.45} 50%{opacity:.85} }
+  @keyframes acRow { from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none} }
+  .acReveal { animation:acReveal both; animation-timeline:view(); animation-range:entry 2% cover 30%; }
+  .nav-link:hover { color:#F2F2F5; background:rgba(255,255,255,0.04); }
+  .foot-link:hover { color:#F2F2F5; }
+  .btn-secondary:hover { background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.2); }
+  .feature-card { transition:border-color .2s, background .2s; }
+  .feature-card:hover { border-color:rgba(25,184,166,0.45); background:rgba(25,184,166,0.04); }
+  .cta-buy:hover { background:#16a394; }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{animation-duration:.001ms!important; animation-iteration-count:1!important; animation-delay:0ms!important; transition-duration:.001ms!important}
+    .acReveal{animation:none!important; opacity:1!important; transform:none!important}
+  }
+  img,svg,video,canvas{max-width:100%;height:auto}
+  @media (max-width:680px){
+    #cmpwrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+    #cmpgrid{min-width:520px!important}
+  }
+  .navtoggle{display:none;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 auto;border:1px solid rgba(255,255,255,0.12);border-radius:9px;background:rgba(255,255,255,0.03);color:#E6E6EC;cursor:pointer}
+  .navtoggle:hover{background:rgba(255,255,255,0.08)}
+  @media (max-width:760px){
+    .navtoggle{display:inline-flex}
+    #navmenu{position:absolute;top:100%;left:0;right:0;display:none!important;flex-direction:column!important;align-items:stretch!important;gap:4px;padding:10px 16px 16px;background:#0B0B12;border-bottom:1px solid rgba(255,255,255,0.08);box-shadow:0 16px 30px -14px rgba(0,0,0,0.85)}
+    #navmenu.open{display:flex!important}
+    #navmenu > div{flex-direction:column!important;align-items:stretch!important;margin-right:0!important;gap:2px}
+    #navmenu .nav-link{padding:12px;font-size:15px;text-align:left;border-radius:8px}
+    #navmenu .cta-buy{display:flex!important;justify-content:center;margin-top:8px;padding:13px 16px}
+  }
+</style>
+</head>
+<body>
+
+<div style="background:#09090C;overflow-x:hidden">
+
+  <!-- background glow -->
+  <div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 520px at 78% -8%, rgba(25,184,166,0.15), transparent 60%), radial-gradient(700px 600px at 6% 8%, rgba(94,234,212,0.06), transparent 55%)"></div>
+
+  <!-- ===================== NAV ===================== -->
+  <header style="position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(9,9,12,0.72);border-bottom:1px solid rgba(255,255,255,0.06)">
+    <nav aria-label="Primary" style="max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap">
+      <a href="#top" style="display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-0.02em;font-size:17px">
+        <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="#19B8A6" stroke-width="1.7"/><path d="M5.6 16h20.8M16 5.5v21" stroke="#5EEAD4" stroke-width="1.1" opacity="0.7"/><ellipse cx="16" cy="16" rx="5" ry="10.5" fill="none" stroke="#5EEAD4" stroke-width="1.1" opacity="0.7"/><path d="M16 10.8a3.6 3.6 0 0 0-3.6 3.6c0 2.5 3.6 5.8 3.6 5.8s3.6-3.3 3.6-5.8A3.6 3.6 0 0 0 16 10.8z" fill="#F97316"/></svg>
+        GeoScape
+      </a>
+      <button class="navtoggle" aria-label="Toggle menu" aria-controls="navmenu" aria-expanded="false" onclick="var m=document.getElementById('navmenu');this.setAttribute('aria-expanded',m.classList.toggle('open'))"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <div id="navmenu" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:4px;margin-right:6px">
+          <a class="nav-link" href="#how" style="padding:8px 12px;font-size:14px;color:#A6A6B2;border-radius:8px">How it works</a>
+          <a class="nav-link" href="#builds" style="padding:8px 12px;font-size:14px;color:#A6A6B2;border-radius:8px">What it builds</a>
+          <a class="nav-link" href="#data" style="padding:8px 12px;font-size:14px;color:#A6A6B2;border-radius:8px">Your data</a>
+          <a class="nav-link" href="/docs" style="padding:8px 12px;font-size:14px;color:#A6A6B2;border-radius:8px">Docs</a>
+          <a class="nav-link" href="#pricing" style="padding:8px 12px;font-size:14px;color:#A6A6B2;border-radius:8px">Pricing</a>
+        </div>
+        <a class="cta-buy" href="#pricing" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;font-size:14px;font-weight:600;color:#04110E;background:#19B8A6;border-radius:9px;box-shadow:0 1px 0 rgba(255,255,255,0.18) inset, 0 8px 24px -8px rgba(25,184,166,0.7);transition:background .2s">Get GeoScape</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" style="position:relative;z-index:1">
+
+    <!-- ===================== HERO ===================== -->
+    <section style="max-width:1180px;margin:0 auto;padding:clamp(48px,8vw,104px) 24px clamp(40px,5vw,72px)">
+      <div style="display:grid;gap:clamp(36px,5vw,64px);grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));align-items:center">
+        <div>
+          <div style="display:inline-flex;align-items:center;gap:9px;padding:6px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:999px;font-size:12.5px;color:#B7B7C4;font-family:'JetBrains Mono',monospace;margin-bottom:24px">
+            <span style="width:7px;height:7px;border-radius:999px;background:#5EEAD4;box-shadow:0 0 10px #5EEAD4;animation:acGlow 2.4s ease-in-out infinite"></span>
+            Real-world city builder · Unreal Engine 5.8
+          </div>
+          <h1 style="font-size:clamp(2.4rem,5.4vw,4.05rem);line-height:1.03;letter-spacing:-0.035em;font-weight:800;margin:0 0 22px;text-wrap:balance">
+            Turn any place on Earth into a to-scale Unreal level.
+          </h1>
+          <p style="font-size:clamp(1.02rem,1.4vw,1.22rem);line-height:1.6;color:#A6A6B2;max-width:560px;margin:0 0 32px">
+            Give GeoScape a latitude and longitude. It fetches OpenStreetMap buildings & roads and global elevation, then builds a real Landscape with Nanite buildings and roads draped on it, ready for World Partition. No QGIS, no manual GeoJSON, no heightmap exports.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+            <a class="cta-buy" href="#pricing" style="display:inline-flex;align-items:center;gap:8px;padding:13px 22px;font-size:15px;font-weight:600;color:#04110E;background:#19B8A6;border-radius:11px;box-shadow:0 1px 0 rgba(255,255,255,0.18) inset, 0 12px 34px -10px rgba(25,184,166,0.8);transition:background .2s">
+              Get GeoScape
+              <span style="width:7px;height:7px;border-radius:999px;background:#04110E;opacity:.7;animation:acGlow 2s ease-in-out infinite"></span>
+            </a>
+            <a class="btn-secondary" href="/docs" style="display:inline-flex;align-items:center;gap:8px;padding:13px 22px;font-size:15px;font-weight:600;color:#C9C9D3;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:11px;transition:background .2s,border-color .2s">Read the docs</a>
+          </div>
+          <p style="margin:22px 0 0;font-size:13px;color:#6B6B76;font-family:'JetBrains Mono',monospace">Free for noncommercial use · anywhere OpenStreetMap has coverage</p>
+        </div>
+
+        <!-- BUILD PANEL -->
+        <div style="position:relative">
+          <div aria-hidden="true" style="position:absolute;inset:-1px;border-radius:16px;background:linear-gradient(140deg, rgba(25,184,166,0.5), rgba(94,234,212,0.12) 40%, transparent 70%);filter:blur(0.5px);opacity:0.6"></div>
+          <div role="img" aria-label="GeoScape building a location: coordinate input and the resulting terrain, buildings, and roads" style="position:relative;background:#0C0C11;border:1px solid rgba(255,255,255,0.1);border-radius:15px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,0.8)">
+            <div style="display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.015)">
+              <span style="display:flex;gap:6px"><span style="width:11px;height:11px;border-radius:999px;background:#3a3a44"></span><span style="width:11px;height:11px;border-radius:999px;background:#3a3a44"></span><span style="width:11px;height:11px;border-radius:999px;background:#3a3a44"></span></span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#8A8A96;margin-left:4px">GeoScape · Build Location</span>
+              <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:#5EEAD4;background:rgba(25,184,166,0.12);border:1px solid rgba(25,184,166,0.3);padding:3px 8px;border-radius:6px">UE 5.8</span>
+            </div>
+            <div style="padding:16px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.5">
+              <div style="background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:9px;padding:11px 13px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px">
+                <div><span style="color:#6B6B76">lat</span> <span style="color:#D6D6DE">-33.9249</span></div>
+                <div><span style="color:#6B6B76">lon</span> <span style="color:#D6D6DE">18.4241</span></div>
+                <div><span style="color:#6B6B76">area</span> <span style="color:#D6D6DE">1.0 km</span></div>
+                <div><span style="color:#6B6B76">detail</span> <span style="color:#D6D6DE">6 m/vtx</span></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;color:#63636E;font-size:11.5px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">
+                <span style="height:1px;flex:1;background:rgba(255,255,255,0.07)"></span>build<span style="height:1px;flex:1;background:rgba(255,255,255,0.07)"></span>
+              </div>
+              <div id="tool-rows">
+                <div class="tool-row" style="display:flex;align-items:baseline;gap:9px;padding:3px 0"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;position:relative;top:1px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#C9C9D3">fetch OpenStreetMap</span><span style="color:#5E5E69;font-size:12px">768 buildings · 841 roads</span></div>
+                <div class="tool-row" style="display:flex;align-items:baseline;gap:9px;padding:3px 0"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;position:relative;top:1px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#C9C9D3">fetch elevation</span><span style="color:#5E5E69;font-size:12px">terrain-RGB tiles</span></div>
+                <div class="tool-row" style="display:flex;align-items:baseline;gap:9px;padding:3px 0"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;position:relative;top:1px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#C9C9D3">import Landscape</span><span style="color:#5E5E69;font-size:12px">168×168 · ~44 m relief</span></div>
+                <div class="tool-row" style="display:flex;align-items:baseline;gap:9px;padding:3px 0"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;position:relative;top:1px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#C9C9D3">extrude buildings</span><span style="color:#5E5E69;font-size:12px">Nanite · slope-aware</span></div>
+                <div class="tool-row" style="display:flex;align-items:baseline;gap:9px;padding:3px 0"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;position:relative;top:1px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#C9C9D3">drape roads</span><span style="color:#5E5E69;font-size:12px">3,208 segments</span></div>
+                <div class="tool-row" style="display:flex;align-items:baseline;gap:9px;padding:3px 0"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;position:relative;top:1px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#C9C9D3">batch cells</span><span style="color:#5E5E69;font-size:12px">World Partition ready</span></div>
+              </div>
+              <div id="term-cursor" style="display:none;align-items:center;gap:9px;padding:4px 0;color:#5EEAD4">
+                <span style="display:inline-block;width:8px;height:14px;background:#5EEAD4;animation:acGlow 1s ease-in-out infinite"></span>
+                <span style="color:#63636E;font-size:12px">building…</span>
+              </div>
+              <div id="term-verified" style="margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:9px;font-size:12.5px">
+                <span style="color:#5EEAD4;font-weight:600">central Cape Town, to scale</span>
+                <span style="color:#5E5E69">·</span>
+                <span style="color:#8A8A96">terrain + city · streamed + playable</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ONE POINT ===================== -->
+    <section class="acReveal" style="max-width:1180px;margin:0 auto;padding:clamp(40px,6vw,80px) 24px">
+      <div style="border:1px solid rgba(255,255,255,0.08);border-radius:20px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));overflow:hidden">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))">
+          <div style="padding:clamp(28px,3.5vw,46px);border-right:1px solid rgba(255,255,255,0.06)">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5EEAD4;margin-bottom:14px">// one coordinate → a whole city</div>
+            <h2 style="font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;letter-spacing:-0.03em;font-weight:700;margin:0 0 18px;text-wrap:balance">You pick the place. GeoScape builds it, to scale.</h2>
+            <p style="color:#A6A6B2;font-size:15.5px;line-height:1.6;margin:0 0 22px;max-width:460px">One lat/long and an area size is the whole input. GeoScape sources the data, georeferences it, and generates editable Unreal geometry, no GIS pipeline to assemble.</p>
+            <div style="background:#0C0C11;border:1px solid rgba(255,255,255,0.09);border-radius:11px;padding:15px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.55;color:#D6D6DE">
+              <span style="color:#5EEAD4">›</span> sub.build_location(-33.9249, 18.4241, 1.0)
+            </div>
+          </div>
+          <div style="padding:clamp(28px,3.5vw,46px);background:rgba(255,255,255,0.012)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#8A8A96">build result</span>
+              <span style="display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#5EEAD4;background:rgba(25,184,166,0.08);border:1px solid rgba(25,184,166,0.25);padding:4px 10px;border-radius:7px">Cape Town · 1 km²</span>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05)"><span style="flex-shrink:0;width:19px;height:19px;border-radius:6px;background:rgba(25,184,166,0.12);border:1px solid rgba(25,184,166,0.3);display:flex;align-items:center;justify-content:center;margin-top:1px"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-size:14.5px;color:#E6E6EC;font-weight:500">Real Landscape from global elevation</div><div style="font-size:12.5px;color:#6B6B76;font-family:'JetBrains Mono',monospace;margin-top:2px">168×168 · ~44 m of relief</div></div></div>
+            <div style="display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05)"><span style="flex-shrink:0;width:19px;height:19px;border-radius:6px;background:rgba(25,184,166,0.12);border:1px solid rgba(25,184,166,0.3);display:flex;align-items:center;justify-content:center;margin-top:1px"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-size:14.5px;color:#E6E6EC;font-weight:500">768 buildings at real heights</div><div style="font-size:12.5px;color:#6B6B76;font-family:'JetBrains Mono',monospace;margin-top:2px">slope-aware Nanite extrusions</div></div></div>
+            <div style="display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05)"><span style="flex-shrink:0;width:19px;height:19px;border-radius:6px;background:rgba(25,184,166,0.12);border:1px solid rgba(25,184,166,0.3);display:flex;align-items:center;justify-content:center;margin-top:1px"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-size:14.5px;color:#E6E6EC;font-weight:500">The road network, draped on terrain</div><div style="font-size:12.5px;color:#6B6B76;font-family:'JetBrains Mono',monospace;margin-top:2px">3,208 segments · per-class widths</div></div></div>
+            <div style="display:flex;align-items:flex-start;gap:11px;padding:9px 0"><span style="flex-shrink:0;width:19px;height:19px;border-radius:6px;background:rgba(25,184,166,0.12);border:1px solid rgba(25,184,166,0.3);display:flex;align-items:center;justify-content:center;margin-top:1px"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-size:14.5px;color:#E6E6EC;font-weight:500">Batched for World Partition</div><div style="font-size:12.5px;color:#6B6B76;font-family:'JetBrains Mono',monospace;margin-top:2px">one mesh + actor per cell</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== HOW IT WORKS ===================== -->
+    <section id="how" class="acReveal" style="max-width:1180px;margin:0 auto;padding:clamp(44px,6vw,90px) 24px">
+      <div style="text-align:center;max-width:700px;margin:0 auto 52px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5EEAD4;margin-bottom:14px">// how it works</div>
+        <h2 style="font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.08;letter-spacing:-0.03em;font-weight:700;margin:0 0 14px;text-wrap:balance">A bounding box in. A finished level out.</h2>
+        <p style="color:#A6A6B2;font-size:16px;line-height:1.6;margin:0">GeoScape runs inside the editor. It fetches the real world for your area, then generates the geometry, no external pipeline to wrangle.</p>
+      </div>
+
+      <div style="display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));margin-bottom:44px">
+        <div style="border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:26px;background:rgba(255,255,255,0.015)"><div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#5EEAD4;border:1px solid rgba(25,184,166,0.35);width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:18px">01</div><h3 style="font-size:17.5px;font-weight:650;margin:0 0 8px;letter-spacing:-0.01em">Pick a location</h3><p style="color:#9A9AA6;font-size:14.5px;line-height:1.55;margin:0">Enter a latitude, longitude, and area size in the GeoScape panel, or call it from Blueprint / Python.</p></div>
+        <div style="border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:26px;background:rgba(255,255,255,0.015)"><div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#5EEAD4;border:1px solid rgba(25,184,166,0.35);width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:18px">02</div><h3 style="font-size:17.5px;font-weight:650;margin:0 0 8px;letter-spacing:-0.01em">GeoScape fetches the world</h3><p style="color:#9A9AA6;font-size:14.5px;line-height:1.55;margin:0">OpenStreetMap buildings & roads and global elevation for the bounding box, georeferenced automatically.</p></div>
+        <div style="border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:26px;background:rgba(255,255,255,0.015)"><div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#5EEAD4;border:1px solid rgba(25,184,166,0.35);width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:18px">03</div><h3 style="font-size:17.5px;font-weight:650;margin:0 0 8px;letter-spacing:-0.01em">Terrain + city, generated</h3><p style="color:#9A9AA6;font-size:14.5px;line-height:1.55;margin:0">A real Landscape with slope-aware Nanite buildings and draped roads, batched for World Partition streaming.</p></div>
+      </div>
+
+      <!-- pipeline diagram -->
+      <div style="border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:clamp(24px,4vw,40px);background:#0B0B0F">
+        <div style="display:flex;align-items:stretch;justify-content:center;gap:14px;flex-wrap:wrap">
+          <div style="flex:1;min-width:150px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:18px;text-align:center">
+            <div style="font-weight:650;font-size:15px;margin-bottom:5px">lat / long + area</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6B6B76;line-height:1.5">bounding box</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;min-width:56px;padding:6px 0">
+            <svg width="36" height="18" viewBox="0 0 36 18" aria-hidden="true"><path d="M4 9 H32 M25 4 L32 9 L25 14" stroke="#19B8A6" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div style="flex:1;min-width:180px;background:rgba(25,184,166,0.07);border:1px solid rgba(25,184,166,0.4);border-radius:12px;padding:18px;text-align:center">
+            <div style="font-weight:650;font-size:15px;margin-bottom:5px">Fetch + generate</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#5EEAD4;line-height:1.5">OSM + elevation<br>in-editor</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;min-width:56px;padding:6px 0">
+            <svg width="36" height="18" viewBox="0 0 36 18" aria-hidden="true"><path d="M4 9 H32 M25 4 L32 9 L25 14" stroke="#19B8A6" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div style="flex:1;min-width:180px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:18px;text-align:center">
+            <div style="font-weight:650;font-size:15px;margin-bottom:5px">To-scale level</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6B6B76;line-height:1.5">Landscape · Nanite<br>World Partition</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== WHAT IT BUILDS ===================== -->
+    <section id="builds" class="acReveal" style="max-width:1180px;margin:0 auto;padding:clamp(44px,6vw,90px) 24px">
+      <div style="max-width:700px;margin:0 0 46px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5EEAD4;margin-bottom:14px">// three layers, generated</div>
+        <h2 style="font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.08;letter-spacing:-0.03em;font-weight:700;margin:0 0 14px;text-wrap:balance">Terrain, buildings, and roads, from real data.</h2>
+        <p style="color:#A6A6B2;font-size:16px;line-height:1.6;margin:0">Each layer is editable Unreal geometry, not a baked mesh dump, and everything is batched into cells for streaming.</p>
+      </div>
+      <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
+        <div class="feature-card" style="border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:26px;background:rgba(255,255,255,0.015)">
+          <div style="width:34px;height:34px;border-radius:9px;background:rgba(25,184,166,0.1);border:1px solid rgba(25,184,166,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:#5EEAD4"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1.5 13l4-5 3 3.5L12 6l4.5 7z" fill="none" stroke="#5EEAD4" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+          <h3 style="font-size:17px;font-weight:650;margin:0 0 8px;letter-spacing:-0.01em">Terrain</h3>
+          <p style="color:#9A9AA6;font-size:14px;line-height:1.55;margin:0 0 14px">A real <code style="font-family:'JetBrains Mono',monospace;color:#C9C9D3">ALandscape</code> from global elevation tiles, sized to your bounding box with an auto-chosen Z scale.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8FCFC7;background:rgba(25,184,166,0.06);border:1px solid rgba(25,184,166,0.22);padding:3px 8px;border-radius:6px">real elevation</span><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8FCFC7;background:rgba(25,184,166,0.06);border:1px solid rgba(25,184,166,0.22);padding:3px 8px;border-radius:6px">auto-scaled</span></div>
+        </div>
+        <div class="feature-card" style="border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:26px;background:rgba(255,255,255,0.015)">
+          <div style="width:34px;height:34px;border-radius:9px;background:rgba(25,184,166,0.1);border:1px solid rgba(25,184,166,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:#5EEAD4"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 16V6l5-3v13M8 16V8l6-2v10M2 16h14" fill="none" stroke="#5EEAD4" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          <h3 style="font-size:17px;font-weight:650;margin:0 0 8px;letter-spacing:-0.01em">Buildings</h3>
+          <p style="color:#9A9AA6;font-size:14px;line-height:1.55;margin:0 0 14px">OpenStreetMap footprints extruded at real heights, <strong style="color:#C9C9D3">slope-aware</strong> so nothing floats or buries on a hill. Baked to Nanite.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8FCFC7;background:rgba(25,184,166,0.06);border:1px solid rgba(25,184,166,0.22);padding:3px 8px;border-radius:6px">real heights</span><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8FCFC7;background:rgba(25,184,166,0.06);border:1px solid rgba(25,184,166,0.22);padding:3px 8px;border-radius:6px">Nanite</span></div>
+        </div>
+        <div class="feature-card" style="border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:26px;background:rgba(255,255,255,0.015)">
+          <div style="width:34px;height:34px;border-radius:9px;background:rgba(25,184,166,0.1);border:1px solid rgba(25,184,166,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:#5EEAD4"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 2C3 6 12 12 9 16M4 16h10" fill="none" stroke="#5EEAD4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 2.4"/></svg></div>
+          <h3 style="font-size:17px;font-weight:650;margin:0 0 8px;letter-spacing:-0.01em">Roads</h3>
+          <p style="color:#9A9AA6;font-size:14px;line-height:1.55;margin:0 0 14px">Centerlines become draped ribbons at per-class widths, lifted above the terrain and two-sided so they read from any angle.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8FCFC7;background:rgba(25,184,166,0.06);border:1px solid rgba(25,184,166,0.22);padding:3px 8px;border-radius:6px">draped</span><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8FCFC7;background:rgba(25,184,166,0.06);border:1px solid rgba(25,184,166,0.22);padding:3px 8px;border-radius:6px">per-class widths</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== COMPARISON ===================== -->
+    <section class="acReveal" style="max-width:1180px;margin:0 auto;padding:clamp(44px,6vw,80px) 24px">
+      <div style="max-width:700px;margin:0 0 40px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5EEAD4;margin-bottom:14px">// why it's different</div>
+        <h2 style="font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.08;letter-spacing:-0.03em;font-weight:700;margin:0;text-wrap:balance">The manual GIS pipeline, collapsed to one button.</h2>
+      </div>
+      <div id="cmpwrap" style="border:1px solid rgba(255,255,255,0.08);border-radius:16px;overflow:hidden">
+        <div id="cmpgrid" style="display:grid;grid-template-columns:1fr 1.4fr 1.4fr;min-width:0">
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.015)"></div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(25,184,166,0.3);border-left:1px solid rgba(255,255,255,0.06);background:rgba(25,184,166,0.07);font-weight:700;font-size:15px;display:flex;align-items:center;gap:9px">
+            <svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="#5EEAD4" stroke-width="1.7"/><path d="M16 10.8a3.6 3.6 0 0 0-3.6 3.6c0 2.5 3.6 5.8 3.6 5.8s3.6-3.3 3.6-5.8A3.6 3.6 0 0 0 16 10.8z" fill="#F97316"/></svg>
+            GeoScape
+          </div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.08);border-left:1px solid rgba(255,255,255,0.06);font-weight:600;font-size:15px;color:#9A9AA6">Manual real-world workflow</div>
+
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;color:#8E8E9A;font-family:'JetBrains Mono',monospace;display:flex;align-items:center">data sourcing</div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);border-left:1px solid rgba(255,255,255,0.06);background:rgba(25,184,166,0.035);font-size:14px;color:#E6E6EC;line-height:1.5;display:flex;align-items:flex-start;gap:9px"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Auto-fetched from a lat/long</span></div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);border-left:1px solid rgba(255,255,255,0.06);font-size:14px;color:#8A8A96;line-height:1.5;display:flex;align-items:flex-start;gap:9px"><span style="flex-shrink:0;margin-top:1px;color:#54545E">-</span><span>Hunt down GIS portals, export GeoJSON, download DEMs</span></div>
+
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;color:#8E8E9A;font-family:'JetBrains Mono',monospace;display:flex;align-items:center">georeferencing</div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);border-left:1px solid rgba(255,255,255,0.06);background:rgba(25,184,166,0.035);font-size:14px;color:#E6E6EC;line-height:1.5;display:flex;align-items:flex-start;gap:9px"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Automatic, works anywhere on Earth</span></div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);border-left:1px solid rgba(255,255,255,0.06);font-size:14px;color:#8A8A96;line-height:1.5;display:flex;align-items:flex-start;gap:9px"><span style="flex-shrink:0;margin-top:1px;color:#54545E">-</span><span>Manage UTM zones, projections, alignment by hand</span></div>
+
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;color:#8E8E9A;font-family:'JetBrains Mono',monospace;display:flex;align-items:center">terrain</div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);border-left:1px solid rgba(255,255,255,0.06);background:rgba(25,184,166,0.035);font-size:14px;color:#E6E6EC;line-height:1.5;display:flex;align-items:flex-start;gap:9px"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Real Landscape, built + scaled for you</span></div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);border-left:1px solid rgba(255,255,255,0.06);font-size:14px;color:#8A8A96;line-height:1.5;display:flex;align-items:flex-start;gap:9px"><span style="flex-shrink:0;margin-top:1px;color:#54545E">-</span><span>Convert DEM → heightmap → import, tune scale</span></div>
+
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;color:#8E8E9A;font-family:'JetBrains Mono',monospace;display:flex;align-items:center">geometry</div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);border-left:1px solid rgba(255,255,255,0.06);background:rgba(25,184,166,0.035);font-size:14px;color:#E6E6EC;line-height:1.5;display:flex;align-items:flex-start;gap:9px"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Slope-aware Nanite buildings + draped roads</span></div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);border-left:1px solid rgba(255,255,255,0.06);font-size:14px;color:#8A8A96;line-height:1.5;display:flex;align-items:flex-start;gap:9px"><span style="flex-shrink:0;margin-top:1px;color:#54545E">-</span><span>Model or hand-place everything yourself</span></div>
+
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;color:#8E8E9A;font-family:'JetBrains Mono',monospace;display:flex;align-items:center">streaming</div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);border-left:1px solid rgba(255,255,255,0.06);background:rgba(25,184,166,0.035);font-size:14px;color:#E6E6EC;line-height:1.5;display:flex;align-items:flex-start;gap:9px"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pre-batched into cells for World Partition + HLODs</span></div>
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);border-left:1px solid rgba(255,255,255,0.06);font-size:14px;color:#8A8A96;line-height:1.5;display:flex;align-items:flex-start;gap:9px"><span style="flex-shrink:0;margin-top:1px;color:#54545E">-</span><span>Organize actors for streaming yourself</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== BRING YOUR OWN DATA ===================== -->
+    <section id="data" class="acReveal" style="max-width:1180px;margin:0 auto;padding:clamp(44px,6vw,80px) 24px">
+      <div style="display:grid;gap:clamp(32px,5vw,60px);grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:start">
+        <div style="position:sticky;top:90px">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5EEAD4;margin-bottom:14px">// flexible data</div>
+          <h2 style="font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.08;letter-spacing:-0.03em;font-weight:700;margin:0 0 16px;text-wrap:balance">Live fetch, or bring your own.</h2>
+          <p style="color:#A6A6B2;font-size:16px;line-height:1.6;margin:0">GeoScape ships pointed at public OpenStreetMap and elevation sources, but every source, projection, and field name is configurable, so your own data and providers slot right in.</p>
+        </div>
+        <div style="display:grid;gap:12px">
+          <div style="border:1px solid rgba(255,255,255,0.08);border-radius:13px;padding:22px;background:rgba(255,255,255,0.015)"><h3 style="font-size:16px;font-weight:650;margin:0 0 6px;letter-spacing:-0.01em">Your own GeoJSON</h3><p style="color:#9A9AA6;font-size:14px;line-height:1.55;margin:0">Parse a GeoJSON FeatureCollection, building polygons and road lines, from any city open-data portal or export.</p></div>
+          <div style="border:1px solid rgba(255,255,255,0.08);border-radius:13px;padding:22px;background:rgba(255,255,255,0.015)"><h3 style="font-size:16px;font-weight:650;margin:0 0 6px;letter-spacing:-0.01em">Configurable field mapping</h3><p style="color:#9A9AA6;font-size:14px;line-height:1.55;margin:0">Tell GeoScape which properties carry height, storeys, width, or lanes, so any provider's schema resolves correctly.</p></div>
+          <div style="border:1px solid rgba(255,255,255,0.08);border-radius:13px;padding:22px;background:rgba(255,255,255,0.015)"><h3 style="font-size:16px;font-weight:650;margin:0 0 6px;letter-spacing:-0.01em">Swappable endpoints</h3><p style="color:#9A9AA6;font-size:14px;line-height:1.55;margin:0">Point the Overpass and elevation URLs at your own mirror or a commercial provider for production and bulk use.</p></div>
+          <div style="border:1px solid rgba(255,255,255,0.08);border-radius:13px;padding:22px;background:rgba(255,255,255,0.015)"><h3 style="font-size:16px;font-weight:650;margin:0 0 6px;letter-spacing:-0.01em">Blueprint & Python API</h3><p style="color:#9A9AA6;font-size:14px;line-height:1.55;margin:0">Drive the whole pipeline from a subsystem call, for batching many locations or wiring into your own tools.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== STATS BAND ===================== -->
+    <section class="acReveal" style="padding:clamp(36px,5vw,60px) 24px;border-top:1px solid rgba(255,255,255,0.07);border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(25,184,166,0.025)">
+      <div style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px;text-align:center">
+        <div><div style="font-size:clamp(1.9rem,3.2vw,2.6rem);font-weight:750;letter-spacing:-0.03em;color:#F2F2F5">Earth</div><div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#8E8E9A;margin-top:6px">anywhere OSM covers</div></div>
+        <div><div style="font-size:clamp(1.9rem,3.2vw,2.6rem);font-weight:750;letter-spacing:-0.03em;color:#F2F2F5">3</div><div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#8E8E9A;margin-top:6px">layers: terrain · buildings · roads</div></div>
+        <div><div style="font-size:clamp(1.9rem,3.2vw,2.6rem);font-weight:750;letter-spacing:-0.03em;color:#F2F2F5">Nanite</div><div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#8E8E9A;margin-top:6px">World Partition ready</div></div>
+        <div><div style="font-size:clamp(1.9rem,3.2vw,2.6rem);font-weight:750;letter-spacing:-0.03em;color:#F2F2F5">5.8</div><div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#8E8E9A;margin-top:6px">Unreal Engine</div></div>
+      </div>
+    </section>
+
+    <!-- ===================== PRICING ===================== -->
+    <section id="pricing" class="acReveal" style="max-width:1180px;margin:0 auto;padding:clamp(48px,6vw,96px) 24px">
+      <div style="text-align:center;max-width:700px;margin:0 auto 50px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5EEAD4;margin-bottom:14px">// pricing</div>
+        <h2 style="font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.08;letter-spacing:-0.03em;font-weight:700;margin:0 0 14px;text-wrap:balance">Free to explore. Licensed to ship.</h2>
+        <p style="color:#A6A6B2;font-size:16px;line-height:1.6;margin:0">Full functionality on both tiers. Commercial use requires a paid license. Map data carries its own licenses, see below.</p>
+      </div>
+      <div style="display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));max-width:840px;margin:0 auto">
+        <div style="border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:32px;background:rgba(255,255,255,0.015)">
+          <div style="font-size:14px;font-weight:600;color:#A6A6B2;margin-bottom:14px">Noncommercial</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-size:42px;font-weight:780;letter-spacing:-0.03em">Free</span></div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#6B6B76;margin-bottom:24px">Personal, learning &amp; research</div>
+          <a class="btn-secondary" href="PLACEHOLDER_POLAR_FREE_URL" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:15px;font-weight:600;color:#fff;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:11px;margin-bottom:24px;transition:background .2s,border-color .2s">Get GeoScape · free</a>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:14px;color:#C9C9D3"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Full terrain, buildings &amp; roads generation</div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:14px;color:#C9C9D3"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Live fetch + bring-your-own-data</div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:14px;color:#C9C9D3"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Blueprint &amp; Python API</div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:14px;color:#C9C9D3"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Community support</div>
+        </div>
+        <div style="position:relative;border:1px solid rgba(25,184,166,0.5);border-radius:18px;padding:32px;background:linear-gradient(180deg, rgba(25,184,166,0.1), rgba(255,255,255,0.008));box-shadow:0 30px 70px -30px rgba(25,184,166,0.5)">
+          <div style="position:absolute;top:-11px;left:32px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#04110E;background:#19B8A6;padding:4px 10px;border-radius:6px;font-weight:600">COMMERCIAL</div>
+          <div style="font-size:14px;font-weight:600;color:#5EEAD4;margin-bottom:14px">Commercial</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-size:42px;font-weight:780;letter-spacing:-0.03em">$99</span><span style="font-size:15px;color:#8E8E9A">/ seat</span></div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5EEAD4;margin-bottom:24px">Perpetual &mdash; one-time, no subscription</div>
+          <a class="cta-buy" href="PLACEHOLDER_POLAR_COMMERCIAL_URL" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:15px;font-weight:600;color:#04110E;background:#19B8A6;border-radius:11px;margin-bottom:24px;box-shadow:0 1px 0 rgba(255,255,255,0.18) inset;transition:background .2s">Buy a license</a>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:14px;color:#E6E6EC"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in noncommercial</div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:14px;color:#E6E6EC"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Rights to ship commercial titles &amp; client work</div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:14px;color:#E6E6EC"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Perpetual license &mdash; one-time, no subscription</div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:14px;color:#E6E6EC"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Volume discounts for teams &amp; studios</div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:14px;color:#E6E6EC"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink:0;margin-top:3px"><path d="M2.5 6.4l2.4 2.4 4.6-5.6" stroke="#5EEAD4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority support</div>
+        </div>
+      </div>
+      <p style="margin:26px auto 0;max-width:760px;text-align:center;font-size:13px;color:#7B7B86;line-height:1.6">
+        A license covers GeoScape's software. The map data it downloads is licensed separately by its sources, most notably OpenStreetMap data under the <a href="https://www.openstreetmap.org/copyright" style="color:#8FCFC7">ODbL</a>, which has attribution &amp; share-alike terms you must follow in anything you distribute.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer style="position:relative;z-index:1;border-top:1px solid rgba(255,255,255,0.07);padding:56px 24px 40px">
+    <div style="max-width:1180px;margin:0 auto">
+      <div style="display:grid;gap:36px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin-bottom:44px">
+        <div>
+          <a href="#top" style="display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-0.02em;font-size:17px;margin-bottom:14px">
+            <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="#19B8A6" stroke-width="1.7"/><ellipse cx="16" cy="16" rx="5" ry="10.5" fill="none" stroke="#5EEAD4" stroke-width="1.1" opacity="0.7"/><path d="M5.6 16h20.8" stroke="#5EEAD4" stroke-width="1.1" opacity="0.7"/><path d="M16 10.8a3.6 3.6 0 0 0-3.6 3.6c0 2.5 3.6 5.8 3.6 5.8s3.6-3.3 3.6-5.8A3.6 3.6 0 0 0 16 10.8z" fill="#F97316"/></svg>
+            GeoScape
+          </a>
+          <p style="color:#7B7B86;font-size:13.5px;line-height:1.6;max-width:280px;margin:0">Turn any place on Earth into a to-scale Unreal Engine level. A tool by <a href="https://unrealtools.com" style="color:#8FCFC7">Unreal Tools</a>.</p>
+        </div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B6B76;margin-bottom:14px;text-transform:uppercase;letter-spacing:0.08em">Product</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <a class="foot-link" href="#how" style="font-size:14px;color:#A6A6B2">How it works</a>
+            <a class="foot-link" href="#builds" style="font-size:14px;color:#A6A6B2">What it builds</a>
+            <a class="foot-link" href="#data" style="font-size:14px;color:#A6A6B2">Your data</a>
+            <a class="foot-link" href="#pricing" style="font-size:14px;color:#A6A6B2">Pricing</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B6B76;margin-bottom:14px;text-transform:uppercase;letter-spacing:0.08em">Resources</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <a class="foot-link" href="/docs" style="font-size:14px;color:#A6A6B2">Documentation</a>
+            <a class="foot-link" href="/docs" style="font-size:14px;color:#A6A6B2">Install guide</a>
+            <a class="foot-link" href="https://www.openstreetmap.org/copyright" style="font-size:14px;color:#A6A6B2">OSM data license</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B6B76;margin-bottom:14px;text-transform:uppercase;letter-spacing:0.08em">Other tools</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <a class="foot-link" href="https://unrealtools.com" style="font-size:14px;color:#A6A6B2">Unreal Tools</a>
+            <a class="foot-link" href="https://conduit.unrealtools.com" style="font-size:14px;color:#A6A6B2">Conduit</a>
+          </div>
+        </div>
+      </div>
+      <div style="padding-top:24px;border-top:1px solid rgba(255,255,255,0.06)">
+        <p style="font-size:12px;color:#62626C;line-height:1.65;margin:0 0 16px;max-width:900px">
+          GeoScape is an independent, third-party tool made for Unreal Engine developers. Unreal Engine, Unreal, and their logos are trademarks or registered trademarks of Epic Games, Inc. in the United States and elsewhere, used here only to describe compatibility. GeoScape is not affiliated with, endorsed by, or sponsored by Epic Games. Map data © OpenStreetMap contributors, available under the Open Database License (ODbL); elevation data via the AWS Terrain Tiles open dataset. GeoScape does not redistribute map data; it is fetched at author time to your machine.
+        </p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+          <span style="font-size:12.5px;color:#5E5E69">© 2026 GeoScape · Unreal Tools</span>
+          <span style="font-size:12.5px;color:#5E5E69">Built for Unreal Engine developers.</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#tool-rows .tool-row'));
+    var cursor = document.getElementById('term-cursor');
+    var verified = document.getElementById('term-verified');
+    if (!rows.length || reduce) { return; }
+    rows.forEach(function (r) { r.style.opacity = '0'; });
+    cursor.style.display = 'flex';
+    verified.style.display = 'none';
+    var i = 0;
+    var timer = setInterval(function () {
+      if (i >= rows.length) {
+        clearInterval(timer);
+        cursor.style.display = 'none';
+        verified.style.display = 'flex';
+        return;
+      }
+      var row = rows[i++];
+      row.style.opacity = '1';
+      row.style.animation = 'acRow .3s ease both';
+    }, 360);
+  })();
+</script>
+</body>
+</html>

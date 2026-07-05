@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoScape — Docs & Getting Started</title>
+<meta name="description" content="Install GeoScape, build your first real-world location, and learn the settings, data sources, and Blueprint/Python API.">
+<meta name="theme-color" content="#09090C">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:#09090C; color:#F2F2F5; font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  ::selection { background:rgba(25,184,166,0.35); }
+  a { color:#5EEAD4; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  :focus-visible { outline:2px solid #5EEAD4; outline-offset:3px; border-radius:4px; }
+  code { font-family:'JetBrains Mono',monospace; font-size:0.92em; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:5px; padding:1px 6px; color:#D6D6DE; }
+  pre { background:#0C0C11; border:1px solid rgba(255,255,255,0.09); border-radius:11px; padding:16px; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.55; color:#D6D6DE; }
+  pre code { background:none; border:none; padding:0; }
+  h2 { font-size:clamp(1.5rem,3vw,2rem); letter-spacing:-0.02em; margin:52px 0 14px; scroll-margin-top:80px; }
+  h3 { font-size:1.15rem; margin:30px 0 10px; letter-spacing:-0.01em; }
+  p, li { color:#C4C4CE; line-height:1.7; font-size:15.5px; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; font-size:14px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid rgba(255,255,255,0.07); }
+  th { color:#8FCFC7; font-family:'JetBrains Mono',monospace; font-size:12.5px; text-transform:uppercase; letter-spacing:0.05em; }
+  .nav-link:hover { color:#F2F2F5; background:rgba(255,255,255,0.04); text-decoration:none; }
+  .step { border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:20px 22px; background:rgba(255,255,255,0.015); margin:14px 0; }
+  .step-n { font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#5EEAD4; border:1px solid rgba(25,184,166,0.35); width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px }
+  .note { border-left:3px solid #19B8A6; background:rgba(25,184,166,0.06); border-radius:0 10px 10px 0; padding:14px 18px; margin:18px 0; }
+  img,svg{max-width:100%;height:auto}
+</style>
+</head>
+<body>
+
+<div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 520px at 80% -10%, rgba(25,184,166,0.12), transparent 60%)"></div>
+
+<!-- NAV -->
+<header style="position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(9,9,12,0.72);border-bottom:1px solid rgba(255,255,255,0.06)">
+  <nav style="max-width:1000px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+    <a href="/" style="display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-0.02em;font-size:17px;color:#F2F2F5">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="#19B8A6" stroke-width="1.7"/><ellipse cx="16" cy="16" rx="5" ry="10.5" fill="none" stroke="#5EEAD4" stroke-width="1.1" opacity="0.7"/><path d="M5.6 16h20.8" stroke="#5EEAD4" stroke-width="1.1" opacity="0.7"/><path d="M16 10.8a3.6 3.6 0 0 0-3.6 3.6c0 2.5 3.6 5.8 3.6 5.8s3.6-3.3 3.6-5.8A3.6 3.6 0 0 0 16 10.8z" fill="#F97316"/></svg>
+      GeoScape <span style="color:#6B6B76;font-weight:500;font-size:14px">docs</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:6px">
+      <a class="nav-link" href="/" style="padding:8px 12px;font-size:14px;color:#A6A6B2;border-radius:8px">Home</a>
+      <a class="nav-link" href="/#pricing" style="padding:8px 14px;font-size:14px;font-weight:600;color:#04110E;background:#19B8A6;border-radius:9px">Get GeoScape</a>
+    </div>
+  </nav>
+</header>
+
+<main style="position:relative;z-index:1;max-width:820px;margin:0 auto;padding:clamp(32px,5vw,56px) 24px 96px">
+
+  <div style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5EEAD4;margin-bottom:12px">// getting started</div>
+  <h1 style="font-size:clamp(2rem,4.4vw,3rem);line-height:1.05;letter-spacing:-0.03em;font-weight:800;margin:0 0 16px">Build your first location</h1>
+  <p style="font-size:17px;color:#A6A6B2;line-height:1.6;margin:0 0 8px">GeoScape fetches OpenStreetMap buildings & roads and global elevation for a bounding box, then generates a to-scale Landscape with Nanite buildings and roads. From install to a built city in a few minutes.</p>
+
+  <h2 id="requirements">Requirements</h2>
+  <ul>
+    <li>Unreal Engine <strong>5.8</strong>, with the <strong>Geometry Scripting</strong> plugin (enabled automatically as a dependency).</li>
+    <li>A <strong>C++-capable project</strong> (Visual Studio toolchain on Windows).</li>
+    <li>Internet access at author time (for the fetch). Offline? Use the bring-your-own-GeoJSON path with a local elevation source.</li>
+  </ul>
+
+  <h2 id="install">Install &amp; enable</h2>
+  <div class="step"><div class="step-n">1</div><h3 style="margin-top:0">Drop in the plugin</h3><p style="margin:0">Copy the plugin to <code>YourProject/Plugins/GeoScape/</code>.</p></div>
+  <div class="step"><div class="step-n">2</div><h3 style="margin-top:0">Build the editor</h3><p style="margin:0">Right-click the <code>.uproject</code> → <em>Generate Visual Studio project files</em>, then build the <strong>Development Editor</strong> target.</p></div>
+  <div class="step"><div class="step-n">3</div><h3 style="margin-top:0">Enable it</h3><p style="margin:0"><em>Edit → Plugins → GeoScape</em>, enable, and restart the editor.</p></div>
+
+  <h2 id="first-build">Build a location</h2>
+  <div class="step"><div class="step-n">1</div><h3 style="margin-top:0">Open a fresh empty level</h3><p style="margin:0"><em>File → New Level → Empty Level</em>. GeoScape drapes geometry onto the terrain with downward traces, so it needs the Landscape resident, a non–World-Partition level is ideal for the build pass.</p></div>
+  <div class="step"><div class="step-n">2</div><h3 style="margin-top:0">Open the GeoScape panel</h3><p style="margin:0"><em>Tools → GeoScape — Real-World City Builder</em> (or <em>Window → GeoScape</em>).</p></div>
+  <div class="step"><div class="step-n">3</div><h3 style="margin-top:0">Enter a location</h3><p style="margin:0">Set <strong>Center Latitude / Longitude</strong> (grab them by right-clicking a spot in Google Maps), an <strong>Area Size (km)</strong>, and <strong>Terrain Detail</strong>. Tick the layers you want: Terrain, Buildings, Roads.</p></div>
+  <div class="step"><div class="step-n">4</div><h3 style="margin-top:0">Press Build Location</h3><p style="margin:0">The progress bar reports each stage. When it finishes, the terrain and city are in your level. <strong>Clear</strong> removes everything a build generated.</p></div>
+
+  <div class="note"><strong>Tip:</strong> Start small, a 0.5–2&nbsp;km area in a dense city center, to see results fast. Larger areas take longer to fetch and build.</div>
+
+  <h2 id="settings">Settings</h2>
+  <table>
+    <tr><th>Setting</th><th>Meaning</th></tr>
+    <tr><td>Center Latitude / Longitude</td><td>WGS84 point the area is centered on (e.g. <code>-33.9249, 18.4241</code>).</td></tr>
+    <tr><td>Area Size (km)</td><td>Side length of the square region. Grows the landscape and fetch time.</td></tr>
+    <tr><td>Terrain Detail (m/vertex)</td><td>Landscape vertex spacing. Smaller = finer terrain, larger landscape.</td></tr>
+    <tr><td>Terrain / Buildings / Roads</td><td>Which layers to generate. Any combination.</td></tr>
+  </table>
+
+  <h2 id="api">Blueprint &amp; Python API</h2>
+  <p>Everything the panel does is on the <code>GeoScapeSubsystem</code> editor subsystem.</p>
+  <pre><code>import unreal
+sub = unreal.get_editor_subsystem(unreal.GeoScapeSubsystem)
+# latitude, longitude, area_km, terrain_detail_m, terrain, buildings, roads
+sub.build_location(-33.9249, 18.4241, 1.0, 4.0, True, True, True)
+sub.is_busy()                    # True while a build runs (one at a time)
+sub.clear_generated("GeoScape")  # remove generated actors, returns count</code></pre>
+  <pre><code>// C++
+UGeoScapeSubsystem* Sub = GEditor-&gt;GetEditorSubsystem&lt;UGeoScapeSubsystem&gt;();
+Sub-&gt;BuildLocation(40.7128, -74.0060, 2.0);   // Manhattan, 2 km</code></pre>
+  <p>The build is asynchronous (HTTP fetch) and completes on the game thread, so actors spawn safely. Progress and results are written to the Output Log with a <code>[GeoScape]</code> prefix.</p>
+
+  <h2 id="data">Data sources &amp; bring your own</h2>
+  <p>GeoScape ships pointed at the public OpenStreetMap Overpass API and a global terrain-RGB elevation source. Both are configurable on the build request, so you can use a private mirror or a commercial provider for production and bulk work.</p>
+  <p>It also parses your own data: a generic <strong>GeoJSON FeatureCollection</strong> (<code>Polygon</code>/<code>MultiPolygon</code> buildings, <code>LineString</code>/<code>MultiLineString</code> roads) and Overpass JSON. A configurable <strong>field mapping</strong> tells GeoScape which properties carry height, storeys, width, and lanes, so any provider's schema resolves correctly.</p>
+
+  <h2 id="world-partition">World Partition &amp; HLODs</h2>
+  <p>For large areas, build into a normal level, then run the standard <code>WorldPartitionConvertCommandlet</code> and <code>WorldPartitionHLODsBuilder</code>. Keep the Landscape <strong>always-loaded</strong> (<code>Is Spatially Loaded = false</code>) so distant terrain stays visible for establishing shots while buildings and roads stream by cell. Nanite handles building/road LOD automatically.</p>
+
+  <h2 id="licensing">Data licensing</h2>
+  <p>GeoScape's <strong>code</strong> is what you license (free for noncommercial use; commercial license separate). The map data it downloads is <strong>not ours</strong> and carries its own terms:</p>
+  <ul>
+    <li><strong>OpenStreetMap</strong> buildings & roads — © OpenStreetMap contributors, under the <a href="https://www.openstreetmap.org/copyright">Open Database License (ODbL)</a>. Attribution and share-alike obligations apply to anything you distribute.</li>
+    <li><strong>Elevation</strong> — the AWS <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> open dataset (public-domain sources, aggregated). Attribution varies by region.</li>
+  </ul>
+  <p>Respect each service's usage policy and rate limits, the public Overpass API is shared. GeoScape does not redistribute map data; it fetches it at author time to your machine.</p>
+
+  <div style="margin-top:56px;padding-top:28px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:12px;flex-wrap:wrap">
+    <a href="/#pricing" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;font-size:15px;font-weight:600;color:#04110E;background:#19B8A6;border-radius:11px">Get GeoScape</a>
+    <a href="/" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;font-size:15px;font-weight:600;color:#C9C9D3;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:11px">Back to home</a>
+  </div>
+</main>
+
+<footer style="position:relative;z-index:1;border-top:1px solid rgba(255,255,255,0.07);padding:36px 24px">
+  <div style="max-width:820px;margin:0 auto">
+    <p style="font-size:12px;color:#62626C;line-height:1.65;margin:0;max-width:820px">
+      GeoScape is an independent, third-party tool for Unreal Engine developers, not affiliated with or endorsed by Epic Games. Map data © OpenStreetMap contributors (ODbL); elevation via AWS Terrain Tiles.
+      <span style="display:block;margin-top:10px;color:#5E5E69">© 2026 GeoScape · Unreal Tools</span>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

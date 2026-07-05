@@ -1,0 +1,5 @@
+# Cloudflare Pages config for geoscape-site (geoscape.unrealtools.com).
+# Static site, no build step. Deploy: npx wrangler pages deploy .
+name = "geoscape-site"
+pages_build_output_dir = "."
+compatibility_date = "2026-06-01"

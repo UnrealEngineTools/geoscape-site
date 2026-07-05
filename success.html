@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoScape — You're in</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#09090C">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#09090C; color:#F2F2F5; font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:#5EEAD4; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  code { font-family:'JetBrains Mono',monospace; font-size:0.9em; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:5px; padding:1px 6px; color:#D6D6DE; }
+  .step { border:1px solid rgba(255,255,255,0.08); border-radius:13px; padding:20px 22px; background:rgba(255,255,255,0.015); display:flex; gap:16px; align-items:flex-start; }
+  .step-n { flex-shrink:0; font-family:'JetBrains Mono',monospace; font-size:13px; color:#5EEAD4; border:1px solid rgba(25,184,166,0.35); width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center }
+</style>
+</head>
+<body>
+
+<div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 520px at 50% -10%, rgba(25,184,166,0.14), transparent 60%)"></div>
+
+<main style="position:relative;z-index:1;max-width:680px;margin:0 auto;padding:clamp(48px,9vw,110px) 24px 90px">
+  <div style="display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:16px;background:rgba(25,184,166,0.12);border:1px solid rgba(25,184,166,0.4);margin-bottom:26px">
+    <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="#5EEAD4" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <h1 style="font-size:clamp(2rem,5vw,3rem);line-height:1.05;letter-spacing:-0.03em;font-weight:800;margin:0 0 16px">You're in. Welcome to GeoScape.</h1>
+  <p style="font-size:17px;color:#A6A6B2;line-height:1.6;margin:0 0 36px">Thanks for your purchase. Here's how to get building, your receipt and access details are on the way to your email.</p>
+
+  <div style="display:grid;gap:12px;margin-bottom:36px">
+    <div class="step"><span class="step-n">1</span><div><div style="font-size:16px;font-weight:600;margin-bottom:4px">Check your email</div><p style="color:#9A9AA6;font-size:14.5px;line-height:1.55;margin:0">Your receipt and license details arrive from the checkout. It can take a couple of minutes.</p></div></div>
+    <div class="step"><span class="step-n">2</span><div><div style="font-size:16px;font-weight:600;margin-bottom:4px">Get repository access</div><p style="color:#9A9AA6;font-size:14.5px;line-height:1.55;margin:0">You'll receive an invite to the private GeoScape GitHub repository. Accept it to access the source and releases.</p></div></div>
+    <div class="step"><span class="step-n">3</span><div><div style="font-size:16px;font-weight:600;margin-bottom:4px">Install the plugin</div><p style="color:#9A9AA6;font-size:14.5px;line-height:1.55;margin:0">Drop it into <code>YourProject/Plugins/GeoScape/</code>, regenerate project files, and build the Development Editor target.</p></div></div>
+    <div class="step"><span class="step-n">4</span><div><div style="font-size:16px;font-weight:600;margin-bottom:4px">Build your first location</div><p style="color:#9A9AA6;font-size:14.5px;line-height:1.55;margin:0">Enable the plugin, open <em>Tools → GeoScape</em>, enter a lat/long, and press Build. The <a href="/docs">docs</a> walk through it.</p></div></div>
+  </div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <a href="/docs" style="display:inline-flex;align-items:center;gap:8px;padding:13px 24px;font-size:15px;font-weight:600;color:#04110E;background:#19B8A6;border-radius:11px">Read the docs</a>
+    <a href="/" style="display:inline-flex;align-items:center;gap:8px;padding:13px 24px;font-size:15px;font-weight:600;color:#C9C9D3;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:11px">Back to home</a>
+  </div>
+
+  <p style="margin:40px 0 0;font-size:13.5px;color:#7B7B86;line-height:1.6">Questions or trouble with access? Email <a href="mailto:jannik811@gmail.com">jannik811@gmail.com</a>.</p>
+  <p style="margin:18px 0 0;font-size:12.5px;color:#62626C;line-height:1.6">Reminder: the map data GeoScape downloads (OpenStreetMap, elevation) is licensed by its sources, OSM data is under the <a href="https://www.openstreetmap.org/copyright">ODbL</a> with attribution &amp; share-alike terms. Your GeoScape license covers the software.</p>
+</main>
+
+</body>
+</html>

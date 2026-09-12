@@ -1,49 +1,45 @@
-# GeoScape — landing page
+<img src="https://raw.githubusercontent.com/UnrealEngineTools/.github/main/profile/assets/geoscape-banner.svg" alt="GeoScape · Website & documentation" width="100%">
 
-Marketing site for **GeoScape**, a native Unreal Engine tool that turns any location on Earth into a
-to-scale level (auto-fetches OpenStreetMap buildings/roads + global elevation, builds Nanite
-terrain/city).
+# GeoScape · Website & documentation
 
-Self-contained static pages — no build step, no dependencies. Deployed via Cloudflare Pages.
+Bring real places into Unreal Engine. GeoScape turns geographic coordinates, elevation, buildings, and roads into an environment you can build on.
 
-## Pages
+**[Explore GeoScape](https://geoscape.unrealtools.com) · [Read the docs](https://geoscape.unrealtools.com/docs) · [Community](https://github.com/UnrealEngineTools/.github/discussions)**
 
-- `index.html` — the marketing landing page (hero, how-it-works, what-it-builds, comparison,
-  bring-your-own-data, pricing).
-- `docs.html` — getting-started docs (`/docs`): requirements, install, first build, settings, the
-  Blueprint/Python API, data sources, World Partition, and data licensing.
-- `success.html` — post-purchase confirmation. Set this as the Polar checkout **success URL**
-  (`https://geoscape.unrealtools.com/success`). It explains the onboarding steps.
+## From coordinates to a world
 
-## Before launch — set the checkout links
+1. **Choose a location** and the area you want to build.
+2. **Bring in geographic data** for terrain, buildings, and roads.
+3. **Continue in Unreal** using the documented world-building workflow.
 
-`index.html` uses two placeholder hrefs on the pricing buttons. Replace them once Polar is set up:
+Read the product documentation for supported versions, requirements, data coverage, and World Partition setup. Map data quality and availability vary by location. The banner uses conceptual contour artwork, not a generated terrain capture.
 
-- `PLACEHOLDER_POLAR_FREE_URL` → the free / noncommercial product link
-- `PLACEHOLDER_POLAR_COMMERCIAL_URL` → the paid commercial checkout link
+## Inside the repository
 
-Then set the Polar checkout **success URL** to `https://geoscape.unrealtools.com/success`.
+This repository contains the public GeoScape website and documentation. Product plugin distribution is handled separately through the official product page.
 
-## Local preview
+| Entry | Purpose |
+| :--- | :--- |
+| `index.html` | Product overview |
+| `docs.html` | Installation, first build, configuration, APIs, and data sources |
+| `success.html` | Existing post-purchase information page |
 
 ```bash
-python -m http.server 8080   # then visit http://localhost:8080
+python -m http.server 8080
 ```
 
-## Deploy / update
+Open [localhost:8080](http://localhost:8080). See [Development & deployment](DEVELOPMENT.md) for the existing publishing workflow.
 
-Hosted on **Cloudflare Pages** (project `geoscape-site`, domain `geoscape.unrealtools.com`) via
-wrangler **direct upload** — pushing this repo does NOT auto-deploy. Run wrangler from a non-repo dir
-so its `.wrangler` cache never lands in the repo:
+## Data attribution
 
-```bash
-D=$(mktemp -d) && cp index.html docs.html success.html favicon.svg "$D"/
-cd "$D" && npx wrangler pages deploy . --project-name geoscape-site --branch main --commit-dirty=true
-```
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL. Elevation sources and their requirements are described in the [GeoScape documentation](https://geoscape.unrealtools.com/docs). Review these requirements for your intended use.
 
-Requires a Cloudflare login once (`npx wrangler login`). `geoscape.unrealtools.com` is a subdomain of
-the `unrealtools.com` Cloudflare zone; add it as a custom domain on the Pages project and DNS + cert
-provision automatically.
 
-Independent project, not affiliated with or endorsed by Epic Games or Unreal Engine. Map data ©
-OpenStreetMap contributors (ODbL); elevation via AWS Terrain Tiles.
+## Contribute or get help
+
+- [Report a documentation or website issue](https://github.com/UnrealEngineTools/uet-geoscape-site/issues/new/choose).
+- Read the [contribution guide](https://github.com/UnrealEngineTools/.github/blob/main/CONTRIBUTING.md) before proposing a change.
+- Use [Support](https://github.com/UnrealEngineTools/.github/blob/main/SUPPORT.md) for product questions and purchase support.
+- Report vulnerabilities privately using [Security](https://github.com/UnrealEngineTools/.github/blob/main/SECURITY.md).
+
+Part of [Unreal Engine Tools](https://github.com/UnrealEngineTools). Independent of Epic Games; not affiliated with or endorsed by Epic Games. Public website source does not grant a license to the commercial plugins.
